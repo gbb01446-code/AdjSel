@@ -63,10 +63,10 @@ SelectSwitch、SettleDelay（250ms）、GvNo（3）、TxtColor、ActColor。
 
 ## 状態
 
-デスクトップモックで27/27パス（`tests/run_tests.py`、lupaが必要）。
-これはロジックの確認のみで、実機未確認項目は次のとおり。
-Edit／Selectスイッチの読み取り、AdjF/AdjVセンサーの読み取り、wav再生、
-GV3→CH9出力。
+デスクトップモックで27/27パス。
+2026-12-24にGX15MAX実機で全機能OKを確認済み
+（レバースイッチ読み取り、AdjF/AdjV表示・音声、wav再生、
+GV3→CH9出力）。
 
 モデル画面に置くのは1インスタンスだけにすること。
 

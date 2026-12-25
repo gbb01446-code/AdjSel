@@ -61,9 +61,9 @@ SelectSwitch, SettleDelay (250 ms), GvNo (3), TxtColor, ActColor.
 
 ## Status
 
-Desktop mock harness: 27/27 (`tests/run_tests.py`, needs lupa).
-Logic proof only. Not yet verified on hardware: lever switch reading,
-AdjF/AdjV sensor reading, wav playback, GV3 -> CH9 output.
+Desktop mock harness: 27/27.
+Hardware-tested on a GX15MAX on 2026-12-24: all functions OK (lever switch reading,
+AdjF/AdjV display and voice, wav playback, GV3 -> CH9 output).
 Place exactly one instance on a model screen.
 
 ## Setup

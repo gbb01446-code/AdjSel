@@ -1,4 +1,4 @@
--- AdjSel 0.2.2
+-- AdjSel 0.2.5
 -- Rotorflight adjustment-target selector, lever-switch version.
 --
 -- Division of responsibility (fixed 2026-12-22/23, lever version 2026-12-24):
@@ -24,10 +24,10 @@
 -- Display: AdjF converted to an item name plus AdjV, latched because
 -- AdjF/AdjV return to 0 about 3 s after a change.
 -- Voice: item name when adjustment becomes enabled (wav in sounds/,
--- silent if the file is absent), value when AdjV changes by >= 1 or AdjF
--- changes (AdjV ~= 0), latest value only after AnnounceDelay.
+-- silent if the file is absent), value when AdjF/AdjV changes (including to 0),
+-- latest value only after AnnounceDelay.
 
-local VERSION = "0.2.2"
+local VERSION = "0.2.5"
 
 local GROUPS = {
   { name = "MasterGain", gv = -60, wav = "mastergain.wav" },
@@ -123,13 +123,16 @@ local function sensorId(name)
 end
 
 local function readAdj()
-  if not S.adjFId or not S.adjVId then
-    if nowTicks() < S.sensorRetryAt then return nil, nil end
-    S.sensorRetryAt = nowTicks() + 100 -- retry every 1 s
+  -- Re-resolve the sensor ids every second instead of caching them
+  -- forever: if the model's telemetry sensors are deleted and
+  -- rediscovered, a cached id can end up pointing at another sensor
+  -- (e.g. AdjV reading EscT) and announce its value as an adjustment.
+  if nowTicks() >= S.sensorRetryAt then
+    S.sensorRetryAt = nowTicks() + 100 -- re-resolve every 1 s
     S.adjFId = sensorId("AdjF")
     S.adjVId = sensorId("AdjV")
-    if not S.adjFId or not S.adjVId then return nil, nil end
   end
+  if not S.adjFId or not S.adjVId then return nil, nil end
   return getValue(S.adjFId), getValue(S.adjVId)
 end
 
@@ -141,6 +144,10 @@ local function tick(widget)
   local target = nil
   if editPos == 2 then target = SELECT_GROUP[selectPos]
   elseif editPos == 3 then target = 1 end -- MasterGain, any Select
+  -- Unset SOURCE options read 0 = middle; never enable adjustment then.
+  if (opts.EditSwitch or 0) == 0 or (opts.SelectSwitch or 0) == 0 then
+    target = nil
+  end
   S.selected = target
 
   -- FM0/1/2 map to Rotorflight Profiles/Rates 1/2/3. GV3 inherits FM0 so
@@ -152,7 +159,8 @@ local function tick(widget)
     S.confirmed = nil
     S.latchF, S.latchV = nil, nil
     S.pendingValue, S.pendingAt = nil, nil
-    S.lastF, S.lastV = nil, nil
+    -- lastF/lastV kept: AdjF/AdjV may still hold the pre-switch report
+    -- for ~3 s; clearing them would re-announce it as the new profile's.
   end
   S.fm = fm
 
@@ -168,6 +176,7 @@ local function tick(widget)
     S.guard = false
     S.confirmed = nil
     S.latchF, S.latchV = nil, nil
+    S.pendingValue, S.pendingAt = nil, nil
     writeGv(widget, -100)
   else
     S.guard = true
@@ -186,8 +195,12 @@ local function tick(widget)
 
   -- AdjF/AdjV feedback
   local adjF, adjV = readAdj()
-  if adjF and adjV and adjF ~= 0 and adjV ~= 0 then
-    if adjF ~= S.lastF or math.abs(adjV - (S.lastV or 0)) >= 1 then
+  if adjF and adjV then
+    local changed = adjF ~= S.lastF or adjV ~= S.lastV
+    S.lastF, S.lastV = adjF, adjV
+    -- Any adjustment function is reported while a selection is
+    -- confirmed; while disabled (Edit back / unconfirmed) nothing is.
+    if changed and S.confirmed and adjF ~= 0 then
       S.latchF, S.latchV = adjF, adjV
       if widget.options and widget.options.VoiceValue == 1 then
         S.pendingValue = adjV
@@ -195,7 +208,6 @@ local function tick(widget)
         S.pendingAt = nowTicks() + math.floor(delayMs / 10)
       end
     end
-    S.lastF, S.lastV = adjF, adjV
   end
 
   if S.pendingValue ~= nil and nowTicks() >= S.pendingAt then

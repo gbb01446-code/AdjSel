@@ -1,4 +1,4 @@
-# AdjSel 0.2.2
+# AdjSel 0.2.5
 
 Rotorflight adjustment-target selector widget for EdgeTX, lever-switch
 version. The Edit/Select levers are shared with TX-set_RF2 (which edits
@@ -61,9 +61,9 @@ SelectSwitch, SettleDelay (250 ms), GvNo (3), TxtColor, ActColor.
 
 ## Status
 
-Desktop mock harness: 27/27.
-Hardware-tested on a GX15MAX on 2026-12-24: all functions OK (lever switch reading,
-AdjF/AdjV display and voice, wav playback, GV3 -> CH9 output).
+Desktop mock harness: 36/36. Hardware-tested on a GX15MAX on
+2026-12-24: all functions OK (lever switch reading, AdjF/AdjV display
+and voice, wav playback, GV3 -> CH9 output).
 Place exactly one instance on a model screen.
 
 ## Setup

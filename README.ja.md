@@ -1,4 +1,4 @@
-# AdjSel 0.2.2
+# AdjSel 0.2.5
 
 Rotorflightの調整対象をレバースイッチで選ぶEdgeTX Widget。
 Edit／SelectスイッチはTX-set_RF2と共用する（TX-set側はT2/T3で
@@ -63,10 +63,9 @@ SelectSwitch、SettleDelay（250ms）、GvNo（3）、TxtColor、ActColor。
 
 ## 状態
 
-デスクトップモックで27/27パス。
-2026-12-24にGX15MAX実機で全機能OKを確認済み
-（レバースイッチ読み取り、AdjF/AdjV表示・音声、wav再生、
-GV3→CH9出力）。
+デスクトップモックで36/36パス。2026-12-24にGX15MAX実機で
+全機能OKを確認済み（レバースイッチ読み取り、AdjF/AdjV表示・音声、
+wav再生、GV3→CH9出力）。
 
 モデル画面に置くのは1インスタンスだけにすること。
 
